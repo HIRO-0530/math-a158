@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一次不定方程式 45x + 32y = 4 の視覚的解説</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    .math-var {
+      font-family: 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+    .math-expr {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* スライダーのカスタマイズ */
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            一次不定方程式の視覚的解説
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">
+            問題：<span class="math-expr text-indigo-700 font-bold">45x + 32y = 4</span> の整数解をすべて求めよ
+          </p>
+        </div>
+      </div>
+
+      <!-- ステップ切替タブ（デスクトップ＆モバイル対応） -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl gap-1 w-full sm:w-auto overflow-x-auto" aria-label="学習ステップ">
+        <button onclick="setStep(1)" id="tab-step-1" class="step-tab flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          ① =1 の格子点
+        </button>
+        <button onclick="setStep(2)" id="tab-step-2" class="step-tab flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          ② 4倍の関係性
+        </button>
+        <button onclick="setStep(3)" id="tab-step-3" class="step-tab flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          ③ =4 の全整数解
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+    <!-- 左側：インタラクティブ座標平面キャンバス -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- キャンバス上部ツールバー -->
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-line1" checked onchange="draw()" class="rounded text-blue-600 focus:ring-blue-500">
+              <span class="w-3 h-1 bg-blue-500 rounded-full inline-block"></span>
+              <span class="text-slate-700 math-expr">45x+32y=1</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-line4" checked onchange="draw()" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="w-3 h-1 bg-emerald-500 rounded-full inline-block"></span>
+              <span class="text-slate-700 math-expr">45x+32y=4</span>
+            </label>
+          </div>
+
+          <!-- 視点プリセット＆ズームボタン -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="focusView('relation')" title="原点と(5,-7), (20,-28)に注目" class="px-2.5 py-1 text-xs font-medium bg-white border border-slate-300 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 rounded-lg transition-colors">
+              4倍の関係を見る
+            </button>
+            <button onclick="focusView('wide')" title="複数の格子点を見渡す" class="px-2.5 py-1 text-xs font-medium bg-white border border-slate-300 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 rounded-lg transition-colors">
+              全体を見る
+            </button>
+            <button onclick="focusView('gap')" title="2直線のわずかな隙間を超拡大" class="px-2.5 py-1 text-xs font-medium bg-white border border-slate-300 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 rounded-lg transition-colors">
+              2直線の隙間
+            </button>
+            <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white ml-1">
+              <button onclick="zoomBy(1.3)" class="px-2 py-1 text-slate-600 hover:bg-slate-100 font-bold text-xs" title="拡大">＋</button>
+              <button onclick="zoomBy(1/1.3)" class="px-2 py-1 text-slate-600 hover:bg-slate-100 font-bold text-xs border-l border-slate-200" title="縮小">－</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- キャンバス本体 -->
+        <div id="canvas-container" class="relative w-full h-[380px] sm:h-[480px] lg:h-[560px] bg-slate-900 select-none">
+          <canvas id="mathCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- 左上：操作ガイドバッジ -->
+          <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5">
+            <div class="bg-slate-900/80 backdrop-blur-sm text-slate-200 text-[11px] px-2.5 py-1 rounded-lg border border-slate-700/80 shadow">
+              ドラッグで移動 / ホイールで拡大縮小
+            </div>
+            <div id="gap-notice" class="hidden bg-amber-500/90 backdrop-blur-sm text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg shadow max-w-xs">
+              超拡大中！2本の平行線の間隔はわずか <span class="math-expr">3 / √3049 ≈ 0.054</span> です。
+            </div>
+          </div>
+
+          <!-- 右下：カーソル座標表示 -->
+          <div id="coord-hud" class="absolute bottom-3 right-3 pointer-events-none bg-slate-900/85 backdrop-blur-sm text-slate-200 font-mono text-xs px-3 py-1.5 rounded-lg border border-slate-700/80 shadow">
+            (x, y) = (0.0, 0.0)
+          </div>
+        </div>
+
+        <!-- キャンバス下部：ステップ専用インタラクティブ操作バー -->
+        <div class="p-3.5 bg-indigo-50/60 border-t border-indigo-100">
+          <!-- Step 1 コントロール -->
+          <div id="ctrl-step-1" class="hidden flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-slate-700">
+              <span class="font-bold text-blue-700">基準点：</span>
+              <span class="math-expr bg-white px-2 py-0.5 rounded border border-blue-200 font-bold text-blue-700">(5, -7)</span>
+              が直線 <span class="math-expr">45x + 32y = 1</span> 上の格子点です。
+            </div>
+            <button onclick="focusView('step1')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors">
+              点 (5, -7) を中心に表示
+            </button>
+          </div>
+
+          <!-- Step 2 コントロール -->
+          <div id="ctrl-step-2" class="hidden flex flex-col sm:flex-row sm:items-center gap-3">
+            <button id="btn-play-scale" onclick="toggleScaleAnimation()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-colors shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+              </svg>
+              <span>4倍アニメーション再生</span>
+            </button>
+            <div class="flex-1 flex items-center gap-3">
+              <span class="text-xs font-bold text-indigo-900 whitespace-nowrap">倍率 <span class="math-var">t</span> = <span id="scale-val" class="math-expr text-sm text-indigo-600">4.0</span></span>
+              <input type="range" id="scale-slider" min="1" max="4" step="0.05" value="4" oninput="onScaleSlider(this.value)" class="w-full cursor-pointer">
+            </div>
+            <div class="text-xs font-mono bg-white px-2.5 py-1.5 rounded-lg border border-indigo-200 text-slate-700 shrink-0">
+              点: <span id="scaled-point" class="font-bold text-emerald-600">(20.0, -28.0)</span>
+            </div>
+          </div>
+
+          <!-- Step 3 コントロール -->
+          <div id="ctrl-step-3" class="hidden flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold text-emerald-900">整数 <span class="math-var">k</span> =</span>
+              <button onclick="changeK(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 flex items-center justify-center">－</button>
+              <span id="k-val-display" class="math-expr font-bold text-base text-emerald-700 w-7 text-center">0</span>
+              <button onclick="changeK(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 flex items-center justify-center">＋</button>
+            </div>
+            <input type="range" id="k-slider" min="-3" max="3" step="1" value="0" oninput="setK(parseInt(this.value))" class="flex-1 cursor-pointer">
+            <div id="k-check-box" class="text-xs font-mono bg-white px-3 py-1.5 rounded-lg border border-emerald-200 text-slate-700 shrink-0">
+              x=<span class="font-bold text-emerald-700">20</span>, y=<span class="font-bold text-emerald-700">-28</span> ⇒ 45(20)+32(-28) = <span class="font-bold text-emerald-600">4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 凡例カード -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500 ring-2 ring-blue-200 shrink-0"></span>
+          <span class="text-slate-600">45x+32y=1 の格子点</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-200 shrink-0"></span>
+          <span class="text-slate-600">45x+32y=4 の格子点</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-0.5 bg-amber-400 shrink-0"></span>
+          <span class="text-slate-600">原点からの4倍ベクトル</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-0.5 border-t-2 border-dashed border-rose-400 shrink-0"></span>
+          <span class="text-slate-600">周期ステップ (+32, -45)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：ステップバイステップ解説パネル -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+      <!-- Step 1 解説 -->
+      <div id="panel-step-1" class="step-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">STEP 1</span>
+          <h2 class="text-base font-bold text-slate-900">右辺を 1 にした格子点を見つける</h2>
+        </div>
+
+        <p class="text-sm text-slate-600 leading-relaxed">
+          いきなり <span class="math-expr font-semibold text-slate-800">45x + 32y = 4</span> の整数解を探すのは大変です。そこでまず、右辺を <span class="font-bold text-blue-600">1</span> にした方程式を考えます。
+        </p>
+
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 text-center">
+          <div class="math-expr text-base font-bold text-blue-900">45x + 32y = 1</div>
+          <div class="text-xs text-blue-700 mt-1">
+            特殊解の1つ： <span class="math-expr font-bold bg-white px-2 py-0.5 rounded border border-blue-200">x = 5, y = -7</span>
+          </div>
+          <div class="text-xs text-slate-600 mt-1.5 math-expr">
+            45 × 5 + 32 × (-7) = 225 - 224 = 1
+          </div>
+        </div>
+
+        <!-- ユークリッドの互除法（折りたたみ） -->
+        <details class="group bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+          <summary class="px-3.5 py-2.5 text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between hover:bg-slate-100 transition-colors">
+            <span>なぜ (5, -7) が見つかるの？（互除法で確認）</span>
+            <span class="transition-transform group-open:rotate-180">▼</span>
+          </summary>
+          <div class="px-3.5 pb-3 pt-1 text-xs text-slate-600 space-y-1.5 border-t border-slate-200 font-mono">
+            <p>45 = 32 × 1 + 13  ⇒ 13 = 45 - 32</p>
+            <p>32 = 13 × 2 + 6   ⇒  6 = 32 - 13 × 2</p>
+            <p>13 =  6 × 2 + 1   ⇒  1 = 13 - 6 × 2</p>
+            <div class="pt-1 border-t border-slate-200 text-slate-700">
+              <p>逆向きに代入すると：</p>
+              <p>1 = 13 - (32 - 13×2)×2 = 13×5 - 32×2</p>
+              <p>1 = (45 - 32)×5 - 32×2</p>
+              <p class="font-bold text-blue-700">1 = 45×(5) + 32×(-7)</p>
+            </div>
+          </div>
+        </details>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          グラフ上の青い点が <span class="math-expr">45x + 32y = 1</span> を満たす格子点です。次のステップで、この点から右辺が 4 のときの点を作り出します。
+        </p>
+
+        <button onclick="setStep(2)" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1">
+          次へ：② 4倍の関係性を見る →
+        </button>
+      </div>
+
+      <!-- Step 2 解説 -->
+      <div id="panel-step-2" class="step-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">STEP 2</span>
+          <h2 class="text-base font-bold text-slate-900">両辺を 4 倍 ＝ 原点中心に 4 倍拡大！</h2>
+        </div>
+
+        <p class="text-sm text-slate-600 leading-relaxed">
+          <span class="math-expr font-semibold text-blue-700">45·5 + 32·(-7) = 1</span> の両辺に <span class="font-bold text-amber-600">4</span> を掛けると、右辺が求めたい「4」になります。
+        </p>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2">
+          <div class="text-xs text-slate-600 math-expr text-center">
+            45·(5<span class="text-amber-600 font-bold">×4</span>) + 32·(-7<span class="text-amber-600 font-bold">×4</span>) = 1<span class="text-amber-600 font-bold">×4</span>
+          </div>
+          <div class="text-center text-amber-500 font-bold text-xs">↓</div>
+          <div class="math-expr text-sm sm:text-base font-bold text-emerald-800 text-center bg-white py-1.5 rounded-lg border border-emerald-200">
+            45·20 + 32·(-28) = 4
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs sm:text-sm text-slate-700">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            図形的な意味（ここがポイント！）
+          </div>
+          <p class="leading-relaxed">
+            原点 <span class="math-expr">(0, 0)</span> から点 <span class="math-expr text-blue-700 font-bold">(5, -7)</span> への矢印（ベクトル）をそのまま <span class="font-bold text-amber-600">4倍</span> に引き伸ばすと、ぴったり直線 <span class="math-expr text-emerald-700 font-bold">45x + 32y = 4</span> 上の格子点 <span class="math-expr text-emerald-700 font-bold">(20, -28)</span> に着地します！
+          </p>
+          <p class="text-xs text-slate-500">
+            左の「4倍アニメーション再生」ボタンやスライダーを動かして、直線と点が連動して動く様子を確かめてみてください。
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="setStep(1)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors">
+            ← 戻る
+          </button>
+          <button onclick="setStep(3)" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors">
+            次へ：③ すべての整数解を導く →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3 解説 -->
+      <div id="panel-step-3" class="step-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">STEP 3</span>
+          <h2 class="text-base font-bold text-slate-900">すべての格子点（一般解）を導く</h2>
+        </div>
+
+        <p class="text-sm text-slate-600 leading-relaxed">
+          基準となる解 <span class="math-expr font-bold text-emerald-700">(20, -28)</span> が1つ見つかったので、元の方程式から引き算します。
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-mono space-y-1.5 text-slate-800">
+          <div class="flex justify-between">
+            <span>① 45x + 32y = 4</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-300 pb-1">
+            <span>② 45·20 + 32·(-28) = 4</span>
+          </div>
+          <div class="pt-1 text-indigo-800 font-bold">
+            ① - ②： 45(x - 20) + 32(y + 28) = 0
+          </div>
+          <div class="text-indigo-900 font-bold bg-indigo-50 p-2 rounded-lg text-center">
+            45(x - 20) = -32(y + 28)
+          </div>
+        </div>
+
+        <div class="text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+          <p>
+            <span class="font-bold text-rose-600">45 と 32 は互いに素</span>（最大公約数が1）なので、<span class="math-expr">x - 20</span> は 32 の倍数でなければなりません。
+          </p>
+          <p>
+            図形的には、直線 <span class="math-expr">45x + 32y = 4</span> の傾きは <span class="math-expr font-bold text-rose-600">-45 / 32</span>（既約分数）なので、次の格子点へ移るには必ず<span class="font-bold text-rose-600">「右に 32、下に 45」</span>（または左に 32、上に 45）進む必要があることを意味します。
+          </p>
+        </div>
+
+        <!-- 最終解答ボックス -->
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-center shadow-sm">
+          <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1">求めるすべての整数解</div>
+          <div class="math-expr text-base sm:text-lg font-bold text-emerald-950">
+            x = 32k + 20, &nbsp; y = -45k - 28
+          </div>
+          <div class="text-xs text-emerald-700 mt-1 font-medium">（k は整数）</div>
+        </div>
+
+        <button onclick="setStep(2)" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors">
+          ← STEP 2 に戻る
+        </button>
+      </div>
+
+      <!-- 補足豆知識カード -->
+      <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-slate-100 rounded-2xl p-4 shadow-sm text-xs space-y-1.5">
+        <div class="font-bold text-amber-300 flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          エンジニア的・視覚化メモ
+        </div>
+        <p class="text-slate-300 leading-relaxed">
+          実は <span class="math-expr text-blue-300">45x+32y=1</span> と <span class="math-expr text-emerald-300">45x+32y=4</span> は平行線ですが、距離がわずか <span class="math-expr text-amber-200">0.054</span> しか離れていません。通常表示では重なって見えるほど近いのに、格子点同士は <span class="math-expr">(5,-7)</span> から <span class="math-expr">(20,-28)</span> へと大きく離れます。上の「2直線の隙間」ボタンで超拡大して確かめてみましょう！
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 状態管理と数学的定数
+    // =========================================================================
+    const canvas = document.getElementById('mathCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+
+    // アプリケーション状態
+    const state = {
+      step: 1,              // 現在のステップ (1, 2, 3)
+      scaleT: 4.0,          // Step 2 の拡大倍率 (1.0 ~ 4.0)
+      isAnimatingT: false,  // Step 2 アニメーション再生中フラグ
+      k: 0,                 // Step 3 の整数パラメータ k
+
+      // カメラ状態（ワールド座標の中心と、1単位あたりのピクセル数）
+      camX: 8,
+      camY: -10,
+      zoom: 12,             // pixels per world unit
+
+      // カメラ滑らか移動（アニメーション用ターゲット）
+      targetCamX: 8,
+      targetCamY: -10,
+      targetZoom: 12,
+      isCameraMoving: false,
+
+      // ドラッグ操作用
+      isDragging: false,
+      lastMouseX: 0,
+      lastMouseY: 0,
+      hoverWorldX: 0,
+      hoverWorldY: 0,
+    };
+
+    // =========================================================================
+    // 2. 座標変換ヘルパー（数学座標 ⇔ スクリーン座標）
+    // =========================================================================
+    function worldToScreen(wx, wy) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const sx = w / 2 + (wx - state.camX) * state.zoom;
+      const sy = h / 2 - (wy - state.camY) * state.zoom; // Y軸は上が正
+      return { x: sx, y: sy };
+    }
+
+    function screenToWorld(sx, sy) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const wx = state.camX + (sx - w / 2) / state.zoom;
+      const wy = state.camY - (sy - h / 2) / state.zoom;
+      return { x: wx, y: wy };
+    }
+
+    // =========================================================================
+    // 3. キャンバスリサイズ（高DPI / Retina対応）
+    // =========================================================================
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    const resizeObserver = new ResizeObserver(() => resizeCanvas());
+    resizeObserver.observe(container);
+
+    // =========================================================================
+    // 4. ステップ切り替え・UI制御
+    // =========================================================================
+    function setStep(stepNum) {
+      state.step = stepNum;
+      state.isAnimatingT = false;
+      updatePlayButtonUI();
+
+      // タブのスタイル更新
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`tab-step-${i}`);
+        const panel = document.getElementById(`panel-step-${i}`);
+        const ctrl = document.getElementById(`ctrl-step-${i}`);
+
+        if (i === stepNum) {
+          tab.className = 'step-tab flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all whitespace-nowrap';
+          panel.classList.remove('hidden');
+          ctrl.classList.remove('hidden');
+        } else {
+          tab.className = 'step-tab flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap';
+          panel.classList.add('hidden');
+          ctrl.classList.add('hidden');
+        }
+      }
+
+      // ステップごとに最適な表示設定とカメラ位置へ移動
+      const line1Check = document.getElementById('toggle-line1');
+      const line4Check = document.getElementById('toggle-line4');
+
+      if (stepNum === 1) {
+        line1Check.checked = true;
+        line4Check.checked = false;
+        focusView('step1');
+      } else if (stepNum === 2) {
+        line1Check.checked = true;
+        line4Check.checked = true;
+        state.scaleT = 1.0;
+        document.getElementById('scale-slider').value = 1.0;
+        updateScaleReadout();
+        focusView('relation');
+        // 少し待ってから自動で4倍アニメーションを開始
+        setTimeout(() => {
+          if (state.step === 2 && state.scaleT < 4) {
+            toggleScaleAnimation(true);
+          }
+        }, 450);
+      } else if (stepNum === 3) {
+        line1Check.checked = true;
+        line4Check.checked = true;
+        setK(0, false);
+        focusView('wide');
+      }
+
+      draw();
+    }
+
+    // 視点プリセット
+    function focusView(preset) {
+      const w = canvas.clientWidth || 600;
+      const baseScale = Math.min(w / 600, 1.2); // モバイルでも収まるように調整
+
+      if (preset === 'step1') {
+        animateCameraTo(2, -4, 18 * baseScale);
+      } else if (preset === 'relation') {
+        animateCameraTo(10, -14, 11 * baseScale);
+      } else if (preset === 'wide') {
+        animateCameraTo(8, -10, 4.8 * baseScale);
+      } else if (preset === 'gap') {
+        // 2直線の隙間 (0.054単位) がはっきり見えるように超拡大
+        document.getElementById('toggle-line1').checked = true;
+        document.getElementById('toggle-line4').checked = true;
+        animateCameraTo(0.05, 0.0, 900 * baseScale);
+      }
+    }
+
+    function animateCameraTo(x, y, z) {
+      state.targetCamX = x;
+      state.targetCamY = y;
+      state.targetZoom = z;
+      state.isCameraMoving = true;
+    }
+
+    function zoomBy(factor) {
+      state.isCameraMoving = false;
+      state.zoom = Math.max(1.5, Math.min(3000, state.zoom * factor));
+      draw();
+    }
+
+    // Step 2: スケールスライダー＆アニメーション
+    function onScaleSlider(val) {
+      state.isAnimatingT = false;
+      updatePlayButtonUI();
+      state.scaleT = parseFloat(val);
+      updateScaleReadout();
+      draw();
+    }
+
+    function updateScaleReadout() {
+      const t = state.scaleT;
+      document.getElementById('scale-val').textContent = t.toFixed(2);
+      const px = (5 * t).toFixed(1);
+      const py = (-7 * t).toFixed(1);
+      document.getElementById('scaled-point').textContent = `(${px}, ${py})`;
+    }
+
+    function toggleScaleAnimation(forceStart = false) {
+      if (forceStart) {
+        state.isAnimatingT = true;
+      } else {
+        state.isAnimatingT = !state.isAnimatingT;
+      }
+      if (state.isAnimatingT && state.scaleT >= 3.99) {
+        state.scaleT = 1.0;
+      }
+      updatePlayButtonUI();
+    }
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById('btn-play-scale');
+      if (!btn) return;
+      if (state.isAnimatingT) {
+        btn.innerHTML = `<span>一時停止</span>`;
+        btn.classList.replace('bg-indigo-600', 'bg-amber-500');
+        btn.classList.replace('hover:bg-indigo-700', 'hover:bg-amber-600');
+      } else {
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+          </svg>
+          <span>4倍アニメーション再生</span>`;
+        btn.classList.replace('bg-amber-500', 'bg-indigo-600');
+        btn.classList.replace('hover:bg-amber-600', 'hover:bg-indigo-700');
+      }
+    }
+
+    // Step 3: k パラメータ操作
+    function setK(newK, moveCam = true) {
+      state.k = Math.max(-3, Math.min(3, newK));
+      document.getElementById('k-slider').value = state.k;
+      document.getElementById('k-val-display').textContent = state.k;
+
+      const x = 32 * state.k + 20;
+      const y = -45 * state.k - 28;
+      document.getElementById('k-check-box').innerHTML =
+        `x=<span class="font-bold text-emerald-700">${x}</span>, y=<span class="font-bold text-emerald-700">${y}</span> ⇒ 45(${x})+32(${y}) = <span class="font-bold text-emerald-600">4</span>`;
+
+      if (moveCam) {
+        // 選んだ点が画面外にいきすぎないようにカメラを少し寄せる
+        animateCameraTo(x * 0.7, y * 0.7, Math.min(state.zoom, 5.5));
+      }
+      draw();
+    }
+
+    function changeK(delta) {
+      setK(state.k + delta, true);
+    }
+
+    // =========================================================================
+    // 5. 描画エンジン（Canvas 2D）
+    // =========================================================================
+    function draw() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      // 背景クリア（ダークスレートで線と格子点を際立たせる）
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      // 超拡大通知バッジの表示切替
+      const gapNotice = document.getElementById('gap-notice');
+      if (state.zoom > 250) {
+        gapNotice.classList.remove('hidden');
+      } else {
+        gapNotice.classList.add('hidden');
+      }
+
+      // 1. グリッド（格子線）と座標軸の描画
+      drawGridAndAxes(w, h);
+
+      const showLine1 = document.getElementById('toggle-line1').checked;
+      const showLine4 = document.getElementById('toggle-line4').checked;
+
+      // 2. 直線 45x + 32y = 1 の描画
+      if (showLine1) {
+        drawLinearEquation(45, 32, 1, '#3b82f6', 2.5, false);
+      }
+
+      // 3. 直線 45x + 32y = 4 の描画
+      if (showLine4) {
+        drawLinearEquation(45, 32, 4, '#10b981', 2.5, state.zoom < 100);
+      }
+
+      // 4. Step 2 の動的直線 45x + 32y = t（拡大途中）
+      if (state.step === 2 && state.scaleT > 1.01 && state.scaleT < 3.99) {
+        drawLinearEquation(45, 32, state.scaleT, '#f59e0b', 2, false);
+      }
+
+      // 5. 格子点とステップ固有の図形を描画
+      if (showLine1) {
+        drawLatticePointsForLine1();
+      }
+      if (showLine4) {
+        drawLatticePointsForLine4();
+      }
+
+      // Step 2: 原点からの4倍拡大ベクトル
+      if (state.step === 2) {
+        drawScalingVectors();
+      }
+
+      // Step 3: 周期ステップ (+32, -45) の階段表示と選択中の解ハイライト
+      if (state.step === 3) {
+        drawPeriodSteps();
+      }
+
+      // 原点ラベル
+      const origin = worldToScreen(0, 0);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillText('O(0,0)', origin.x + 6, origin.y + 14);
+    }
+
+    // グリッドと軸の描画
+    function drawGridAndAxes(w, h) {
+      const topLeft = screenToWorld(0, 0);
+      const bottomRight = screenToWorld(w, h);
+
+      // ズームに応じた適切なグリッド間隔を計算
+      let gridStep = 1;
+      const minPixelGap = 35;
+      const rawStep = minPixelGap / state.zoom;
+      const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+      for (const s of steps) {
+        if (s >= rawStep) {
+          gridStep = s;
+          break;
+        }
+      }
+
+      // 細い1単位格子線（十分ズームインしている時）
+      if (state.zoom >= 10 && gridStep > 1) {
+        drawGridLines(topLeft, bottomRight, 1, 'rgba(148, 163, 184, 0.08)', w, h);
+      }
+
+      // メイングリッド線
+      drawGridLines(topLeft, bottomRight, gridStep, 'rgba(148, 163, 184, 0.18)', w, h);
+
+      // X軸・Y軸
+      const origin = worldToScreen(0, 0);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, origin.y);
+      ctx.lineTo(w, origin.y);
+      ctx.moveTo(origin.x, 0);
+      ctx.lineTo(origin.x, h);
+      ctx.stroke();
+
+      // 軸目盛りラベル
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      const startX = Math.floor(topLeft.x / gridStep) * gridStep;
+      for (let x = startX; x <= bottomRight.x; x += gridStep) {
+        if (Math.abs(x) < gridStep * 0.01) continue;
+        const p = worldToScreen(x, 0);
+        const label = Number(x.toFixed(2)).toString();
+        const labelY = Math.min(Math.max(origin.y + 6, 6), h - 18);
+        ctx.fillText(label, p.x, labelY);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const startY = Math.floor(bottomRight.y / gridStep) * gridStep;
+      for (let y = startY; y <= topLeft.y; y += gridStep) {
+        if (Math.abs(y) < gridStep * 0.01) continue;
+        const p = worldToScreen(0, y);
+        const label = Number(y.toFixed(2)).toString();
+        const labelX = Math.min(Math.max(origin.x - 6, 32), w - 6);
+        ctx.fillText(label, labelX, p.y);
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    function drawGridLines(topLeft, bottomRight, step, color, w, h) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+
+      const startX = Math.floor(topLeft.x / step) * step;
+      for (let x = startX; x <= bottomRight.x; x += step) {
+        const sx = worldToScreen(x, 0).x;
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+      }
+
+      const startY = Math.floor(bottomRight.y / step) * step;
+      for (let y = startY; y <= topLeft.y; y += step) {
+        const sy = worldToScreen(0, y).y;
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+      }
+      ctx.stroke();
+    }
+
+    // 直線 ax + by = c の描画
+    function drawLinearEquation(a, b, c, color, lineWidth, isDashed) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const topLeft = screenToWorld(0, 0);
+      const bottomRight = screenToWorld(w, h);
+
+      // 画面の左右端での y を求める
+      const x1 = topLeft.x - 10;
+      const y1 = (c - a * x1) / b;
+      const x2 = bottomRight.x + 10;
+      const y2 = (c - a * x2) / b;
+
+      const p1 = worldToScreen(x1, y1);
+      const p2 = worldToScreen(x2, y2);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      if (isDashed) {
+        ctx.setLineDash([8, 6]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 45x + 32y = 1 の格子点群 (5 + 32k, -7 - 45k)
+    function drawLatticePointsForLine1() {
+      for (let k = -4; k <= 4; k++) {
+        const x = 5 + 32 * k;
+        const y = -7 - 45 * k;
+        const isMain = (k === 0);
+        drawPoint(x, y, '#3b82f6', isMain ? 7 : 5, isMain ? `(5, -7)` : `(${x}, ${y})`, 'right', isMain);
+      }
+    }
+
+    // 45x + 32y = 4 の格子点群 (20 + 32k, -28 - 45k)
+    function drawLatticePointsForLine4() {
+      for (let k = -4; k <= 4; k++) {
+        const x = 20 + 32 * k;
+        const y = -28 - 45 * k;
+        const isSelected = (state.step === 3 && k === state.k);
+        const isBase = (k === 0);
+        const radius = isSelected ? 9 : (isBase ? 7 : 5.5);
+        const label = isSelected ? `k=${k}: (${x}, ${y})` : `(${x}, ${y})`;
+        drawPoint(x, y, isSelected ? '#34d399' : '#10b981', radius, label, 'left', isSelected || isBase);
+      }
+    }
+
+    // 格子点とラベルの描画
+    function drawPoint(wx, wy, color, radius, label, alignSide = 'right', highlight = false) {
+      const p = worldToScreen(wx, wy);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (p.x < -50 || p.x > w + 50 || p.y < -50 || p.y > h + 50) return;
+
+      // 光彩（ハイライト）
+      if (highlight) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius + 5, 0, Math.PI * 2);
+        ctx.fillStyle = color + '38';
+        ctx.fill();
+      }
+
+      // 点本体
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // 座標ラベル
+      if (label) {
+        ctx.font = highlight ? '700 12px "JetBrains Mono", monospace' : '500 11px "JetBrains Mono", monospace';
+        const textWidth = ctx.measureText(label).width;
+        const offsetX = alignSide === 'right' ? 12 : -(textWidth + 12);
+        const boxX = p.x + offsetX - 4;
+        const boxY = p.y - 10;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        roundRect(ctx, boxX, boxY, textWidth + 8, 20, 5);
+        ctx.fill();
+
+        ctx.fillStyle = highlight ? '#f8fafc' : '#cbd5e1';
+        ctx.fillText(label, p.x + offsetX, p.y + 4);
+      }
+    }
+
+    // Step 2: 原点から (5, -7) を t 倍するベクトル描画
+    function drawScalingVectors() {
+      const o = worldToScreen(0, 0);
+      const p1 = worldToScreen(5, -7);
+      const pt = worldToScreen(5 * state.scaleT, -7 * state.scaleT);
+
+      // 現在の拡大ベクトル (0,0) -> (5t, -7t)
+      drawArrow(o.x, o.y, pt.x, pt.y, '#f59e0b', 3.5);
+
+      // 基準ベクトル (0,0) -> (5, -7)
+      drawArrow(o.x, o.y, p1.x, p1.y, '#60a5fa', 2.5);
+
+      // 途中の目盛り点 (t=2, t=3) をうっすら表示
+      for (let m = 2; m <= 3; m++) {
+        if (state.scaleT >= m) {
+          const pm = worldToScreen(5 * m, -7 * m);
+          ctx.beginPath();
+          ctx.arc(pm.x, pm.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+        }
+      }
+
+      // 先端の移動点
+      if (state.scaleT > 1.01 && state.scaleT < 3.99) {
+        drawPoint(5 * state.scaleT, -7 * state.scaleT, '#f59e0b', 7, `×${state.scaleT.toFixed(1)}`, 'left', true);
+      }
+
+      // 「×4」ラベル
+      const midX = (o.x + pt.x) / 2;
+      const midY = (o.y + pt.y) / 2;
+      ctx.font = '700 12px "Inter", sans-serif';
+      const txt = `原点から ${state.scaleT.toFixed(1)} 倍`;
+      const tw = ctx.measureText(txt).width;
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.95)';
+      roundRect(ctx, midX + 10, midY - 12, tw + 12, 22, 6);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(txt, midX + 16, midY + 3);
+    }
+
+    // Step 3: 周期ステップ (+32, -45) の直角三角形ガイドを描画
+    function drawPeriodSteps() {
+      const k = state.k;
+      const x0 = 20 + 32 * k;
+      const y0 = -28 - 45 * k;
+      const x1 = x0 + 32;
+      const y1 = y0 - 45;
+
+      const p0 = worldToScreen(x0, y0);
+      const pCorner = worldToScreen(x1, y0); // 右に +32
+      const p1 = worldToScreen(x1, y1);      // 下に -45
+
+      ctx.save();
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(pCorner.x, pCorner.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // ラベル +32 と -45
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+
+      // 横方向 (+32)
+      const mx = (p0.x + pCorner.x) / 2;
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+      roundRect(ctx, mx - 24, p0.y - 24, 48, 20, 5);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText('+32', mx, p0.y - 10);
+
+      // 縦方向 (-45)
+      const my = (pCorner.y + p1.y) / 2;
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+      roundRect(ctx, pCorner.x + 8, my - 10, 48, 20, 5);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('-45', pCorner.x + 32, my + 4);
+      ctx.textAlign = 'left';
+    }
+
+    // 矢印描画ユーティリティ
+    function drawArrow(fromX, fromY, toX, toY, color, width) {
+      const headLen = 11;
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 角丸矩形ユーティリティ
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // 6. マウス＆タッチ操作（パン・ズーム）
+    // =========================================================================
+    canvas.addEventListener('pointerdown', (e) => {
+      state.isDragging = true;
+      state.isCameraMoving = false;
+      state.lastMouseX = e.clientX;
+      state.lastMouseY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const worldPos = screenToWorld(sx, sy);
+
+      // HUD更新
+      document.getElementById('coord-hud').textContent =
+        `(x, y) = (${worldPos.x.toFixed(1)}, ${worldPos.y.toFixed(1)})`;
+
+      if (state.isDragging) {
+        const dx = e.clientX - state.lastMouseX;
+        const dy = e.clientY - state.lastMouseY;
+        state.camX -= dx / state.zoom;
+        state.camY += dy / state.zoom;
+        state.lastMouseX = e.clientX;
+        state.lastMouseY = e.clientY;
+        draw();
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      state.isDragging = false;
+      canvas.releasePointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.isCameraMoving = false;
+
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const before = screenToWorld(sx, sy);
+
+      const zoomFactor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      state.zoom = Math.max(1.5, Math.min(3000, state.zoom * zoomFactor));
+
+      const after = screenToWorld(sx, sy);
+      state.camX += (before.x - after.x);
+      state.camY += (before.y - after.y);
+      draw();
+    }, { passive: false });
+
+    // =========================================================================
+    // 7. メインアニメーションループ
+    // =========================================================================
+    function animate() {
+      let needsRedraw = false;
+
+      // カメラの滑らかな補間移動
+      if (state.isCameraMoving) {
+        const ease = 0.12;
+        state.camX += (state.targetCamX - state.camX) * ease;
+        state.camY += (state.targetCamY - state.camY) * ease;
+        state.zoom += (state.targetZoom - state.zoom) * ease;
+        needsRedraw = true;
+
+        if (
+          Math.abs(state.targetCamX - state.camX) < 0.01 &&
+          Math.abs(state.targetCamY - state.camY) < 0.01 &&
+          Math.abs(state.targetZoom - state.zoom) < 0.05
+        ) {
+          state.camX = state.targetCamX;
+          state.camY = state.targetCamY;
+          state.zoom = state.targetZoom;
+          state.isCameraMoving = false;
+        }
+      }
+
+      // Step 2 の 4倍拡大アニメーション
+      if (state.isAnimatingT) {
+        state.scaleT += 0.03;
+        if (state.scaleT >= 4.0) {
+          state.scaleT = 4.0;
+          state.isAnimatingT = false;
+          updatePlayButtonUI();
+        }
+        document.getElementById('scale-slider').value = state.scaleT;
+        updateScaleReadout();
+        needsRedraw = true;
+      }
+
+      if (needsRedraw) {
+        draw();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // 初期化
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      setStep(1);
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
